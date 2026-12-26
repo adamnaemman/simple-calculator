@@ -77,6 +77,43 @@ const Calc = (() => {
     return finite(Math.sqrt(x));
   }
 
+  // --- Pembantu neural network ---
+  function sigmoid(x) {
+    finite(x);
+    return finite(1 / (1 + Math.exp(-x)));
+  }
+
+  function dot(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length === 0 || a.length !== b.length) {
+      throw new Error(ERROR);
+    }
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) {
+      sum += a[i] * b[i];
+    }
+    return finite(sum);
+  }
+
+  function softmax(xs) {
+    if (!Array.isArray(xs) || xs.length === 0) throw new Error(ERROR);
+    const vals = xs.map((v) => finite(v));
+    const m = Math.max(...vals);
+    const exps = vals.map((v) => Math.exp(v - m));
+    const sum = exps.reduce((acc, e) => acc + e, 0);
+    return exps.map((e) => finite(e / sum));
+  }
+
+  function parseVector(text) {
+    if (typeof text !== 'string') throw new Error(ERROR);
+    const tokens = text.split(/[\s,]+/).filter(Boolean);
+    if (tokens.length === 0) throw new Error(ERROR);
+    return tokens.map((t) => {
+      const n = Number(t);
+      if (!Number.isFinite(n)) throw new Error(ERROR);
+      return n;
+    });
+  }
+
   return {
     PI: Math.PI,
     E: Math.E,
@@ -95,6 +132,10 @@ const Calc = (() => {
     ln,
     exp,
     squareRoot,
+    sigmoid,
+    dot,
+    softmax,
+    parseVector,
   };
 })();
 
