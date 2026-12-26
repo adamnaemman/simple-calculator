@@ -139,3 +139,37 @@ test('createCalculator: peraturan tambahan (digit, titik, unari, C)', () => {
   assert.equal(c.press('='), '15');
   assert.equal(c.getDisplay(), '15');
 });
+
+test('createCalculator: pemalar PI dan E mengisi entri', () => {
+  assert.equal(pressAll(['PI']), calc.formatNumber(calc.PI));
+  assert.equal(pressAll(['E']), calc.formatNumber(calc.E));
+  assert.equal(pressAll(['2', '*', 'E', '=']), calc.formatNumber(2 * calc.E));
+  assert.equal(pressAll(['2', '*', 'PI', '=']), calc.formatNumber(2 * calc.PI));
+  assert.equal(pressAll(['PI', '+', 'E', '=']), calc.formatNumber(calc.PI + calc.E));
+  // pemalar selepas operator mengekalkan acc/op dan boleh dikira
+  assert.equal(pressAll(['2', '+', 'PI', '=']), calc.formatNumber(2 + calc.PI));
+  // digit selepas pemalar menyambung entri (entri bukan '0')
+  assert.equal(pressAll(['PI', '5']).startsWith(String(calc.PI)), true);
+  // pemalar selepas hasil mula entri baru
+  assert.equal(pressAll(['2', '+', '3', '=', 'PI']), calc.formatNumber(calc.PI));
+  // ketepatan penuh digunakan dalam pengiraan
+  closeTo(Number(pressAll(['PI'])), calc.PI);
+  assert.equal(pressAll(['C', 'PI']), calc.formatNumber(calc.PI));
+});
+
+test('createCalculator: NEG berganda selepas operator tidak menghasilkan entri kosong', () => {
+  assert.equal(pressAll(['3', '*', 'NEG', 'NEG']), '3');
+  assert.equal(pressAll(['3', '*', 'NEG', 'NEG', '.']), '0.');
+  assert.equal(pressAll(['3', '*', 'NEG', 'NEG', '.', '5', '=']), '1.5');
+  assert.equal(pressAll(['3', '*', 'NEG', 'NEG', '2', '=']), '6');
+  assert.equal(pressAll(['5', 'NEG', 'NEG']), '5');
+  assert.equal(pressAll(['3', '*', 'NEG', 'NEG', 'BACK']), '3');
+  // press() tidak pernah memulangkan string kosong
+  const c = calc.createCalculator();
+  let d = '0';
+  for (const k of ['3', '*', 'NEG', 'NEG']) {
+    d = c.press(k);
+    assert.notEqual(d, '');
+  }
+  assert.equal(c.getDisplay(), '3');
+});

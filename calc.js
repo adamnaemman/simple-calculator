@@ -123,6 +123,10 @@ const Calc = (() => {
     '/': divide,
     POW: power,
   };
+  const CONSTANTS = {
+    PI: Math.PI,
+    E: Math.E,
+  };
   const UNARY_OPS = {
     SQRT: squareRoot,
     LOG: log10,
@@ -231,9 +235,23 @@ const Calc = (() => {
         fresh = true;
         return;
       }
+      if (entry === '-') {
+        // 'NEG' berganda selepas operator: buang entri kosong, kembali ke acc/0
+        entry = null;
+        fresh = false;
+        display = acc !== null ? formatNumber(acc) : '0';
+        return;
+      }
       if (entry === '0') return; // elak '-0'
       entry = entry.startsWith('-') ? entry.slice(1) : '-' + entry;
       display = entry;
+    };
+
+    // Pemalar (PI, E): isi entri dengan nilai penuh; acc/op tergantung dikekalkan.
+    const pressConstant = (value) => {
+      entry = String(value);
+      fresh = false;
+      display = formatNumber(value);
     };
 
     const pressUnary = (key) => {
@@ -297,6 +315,7 @@ const Calc = (() => {
       if (key === 'NEG') return pressNeg();
       if (key === 'PCT') return show(percent(currentValue()));
       if (key === '=') return pressEquals();
+      if (Object.prototype.hasOwnProperty.call(CONSTANTS, key)) return pressConstant(CONSTANTS[key]);
       if (Object.prototype.hasOwnProperty.call(BINARY_OPS, key)) return pressBinary(key);
       if (Object.prototype.hasOwnProperty.call(UNARY_OPS, key)) return pressUnary(key);
       // kunci tidak dikenali: abaikan
