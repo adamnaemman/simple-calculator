@@ -148,6 +148,7 @@ const Calc = (() => {
     let errorLock = false;  // kekunci lain semasa ralat -> kekal Error hingga 'C'
     let fresh = false;      // hasil baru dipapar; digit seterusnya mula entri baru
     let display = '0';
+    let exact = null;       // nilai penuh di sebalik display (bukan teks 12 digit)
 
     const reset = () => {
       entry = null;
@@ -159,6 +160,7 @@ const Calc = (() => {
       errorLock = false;
       fresh = false;
       display = '0';
+      exact = null;
     };
 
     const setError = () => {
@@ -171,16 +173,22 @@ const Calc = (() => {
       errorLock = false;
       fresh = false;
       display = ERROR;
+      exact = null;
     };
 
-    // Nilai semasa: entri yang ditaip, atau nilai yang sedang dipapar.
-    const currentValue = () => (entry !== null ? Number(entry) : Number(display));
+    // Nilai semasa: entri yang ditaip, nilai tepat hasil terakhir, atau nilai yang dipapar.
+    const currentValue = () => {
+      if (entry !== null) return Number(entry);
+      if (exact !== null) return exact;
+      return Number(display);
+    };
 
     // Papar hasil dan kosongkan entri (digit seterusnya mula entri baru).
     const show = (value) => {
       display = formatNumber(value);
       entry = null;
       fresh = true;
+      exact = value;
     };
 
     const applyBinary = (o, a, b) => {
@@ -231,7 +239,9 @@ const Calc = (() => {
           return;
         }
         // hasil/awal: tukar tanda nilai yang dipapar, kekal sebagai hasil
-        display = formatNumber(negate(currentValue()));
+        const negated = negate(currentValue());
+        display = formatNumber(negated);
+        exact = negated;
         fresh = true;
         return;
       }
@@ -240,6 +250,7 @@ const Calc = (() => {
         entry = null;
         fresh = false;
         display = acc !== null ? formatNumber(acc) : '0';
+        exact = acc;
         return;
       }
       if (entry === '0') return; // elak '-0'
@@ -266,6 +277,7 @@ const Calc = (() => {
         acc = currentValue();
         display = formatNumber(acc);
         entry = null;
+        exact = acc;
         fresh = true;
       }
       op = key;

@@ -173,3 +173,45 @@ test('createCalculator: NEG berganda selepas operator tidak menghasilkan entri k
   }
   assert.equal(c.getDisplay(), '3');
 });
+
+test('createCalculator: rantai aritmetik guna nilai tepat, bukan teks paparan', () => {
+  // 1/3 dipapar sebagai 0.333333333333 (12 digit bererti), tetapi pendaraban
+  // seterusnya mesti guna nilai tepat supaya hasilnya 1, bukan 0.999999999999.
+  assert.equal(pressAll(['1', '/', '3', '=', '*', '3', '=']), '1');
+  // Punca kuasa dua 2 kemudian kuasa 2 mesti pulang 2, bukan 1.99999999999.
+  assert.equal(pressAll(['2', 'SQRT', 'POW', '2', '=']), '2');
+  // Paparan perantaraan kekal dibundarkan seperti biasa.
+  assert.equal(pressAll(['1', '/', '3', '=']), '0.333333333333');
+  // Rantaian melalui unari dan peratus juga guna nilai tepat.
+  assert.equal(pressAll(['2', 'SQRT', 'SQRT', 'POW', '4', '=']), '2');
+  assert.equal(pressAll(['1', '/', '3', '=', 'PCT', '*', '3', '0', '0', '=']), '1');
+  // Nilai tepat dikosongkan selepas ralat; pemulihan masih berfungsi.
+  assert.equal(pressAll(['2', 'SQRT', 'POW', '2', '=', '/', '0', '=']), 'Error');
+  assert.equal(pressAll(['2', 'SQRT', 'POW', '2', '=', '+', '0', '=']), '2');
+});
+
+test('UI: kekunci SIGMOID wujud dan input vektor guna papan kekunci penuh', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+
+  // Finding 3: butang kekunci untuk SIGMOID mesti wujud dalam grid kekunci.
+  assert.match(html, /<button[^>]*data-key="SIGMOID"[^>]*>σ<\/button>/);
+  const dataKeys = [...html.matchAll(/data-key="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(dataKeys.includes('SIGMOID'));
+  // Setiap data-key mesti diterima oleh kalkulator (tidak ada kunci mati).
+  for (const key of dataKeys) {
+    const d = calc.createCalculator().press(key);
+    assert.notEqual(d, '', `kekunci ${key} memulangkan paparan kosong`);
+  }
+  // Butang sigma menjalankan sigmoid: σ(0) = 0.5.
+  assert.equal(pressAll(['0', 'SIGMOID']), '0.5');
+
+  // Finding 2: input vektor tidak boleh paksa papan kekunci perpuluhan (tiada koma/ruang/minus).
+  assert.doesNotMatch(html, /inputmode="decimal"/);
+  for (const id of ['va', 'vb', 'vs']) {
+    const tag = html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`));
+    assert.ok(tag, `input #${id} mesti wujud`);
+    assert.match(tag[0], /inputmode="text"/);
+  }
+});

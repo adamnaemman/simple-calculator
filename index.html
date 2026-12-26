@@ -59,7 +59,7 @@
     gap: 6px;
   }
   .keys button { grid-column: span 3; }
-  .keys button.k6 { grid-column: span 2; font-size: 0.9rem; }
+  .keys button.k4 { grid-column: span 4; }
   button {
     min-height: 44px;
     padding: 6px 2px;
@@ -133,17 +133,19 @@
     <button type="button" data-key="NEG" aria-label="Tukar tanda">±</button>
     <button type="button" data-key="PCT" aria-label="Peratus">%</button>
 
-    <button type="button" data-key="PI" class="k6">π</button>
-    <button type="button" data-key="E" class="k6">e</button>
-    <button type="button" data-key="SQRT" class="k6">√</button>
-    <button type="button" data-key="LOG" class="k6">log</button>
-    <button type="button" data-key="LN" class="k6">ln</button>
-    <button type="button" data-key="EXP" class="k6">exp</button>
+    <button type="button" data-key="PI">π</button>
+    <button type="button" data-key="E">e</button>
+    <button type="button" data-key="SQRT">√</button>
+    <button type="button" data-key="LOG">log</button>
 
-    <button type="button" data-key="SIN">sin</button>
-    <button type="button" data-key="COS">cos</button>
-    <button type="button" data-key="TAN">tan</button>
+    <button type="button" data-key="LN">ln</button>
+    <button type="button" data-key="EXP">exp</button>
     <button type="button" data-key="POW">xʸ</button>
+    <button type="button" data-key="SIGMOID" aria-label="sigmoid">σ</button>
+
+    <button type="button" data-key="SIN" class="k4">sin</button>
+    <button type="button" data-key="COS" class="k4">cos</button>
+    <button type="button" data-key="TAN" class="k4">tan</button>
 
     <button type="button" data-key="7">7</button>
     <button type="button" data-key="8">8</button>
@@ -171,17 +173,17 @@
 
     <div class="field">
       <label for="va">Vektor a (dot)</label>
-      <input id="va" type="text" inputmode="decimal" placeholder="1, 2, 3" autocomplete="off" spellcheck="false">
+      <input id="va" type="text" inputmode="text" placeholder="1, 2, 3" autocomplete="off" spellcheck="false">
     </div>
     <div class="field">
       <label for="vb">Vektor b (dot)</label>
-      <input id="vb" type="text" inputmode="decimal" placeholder="4, 5, 6" autocomplete="off" spellcheck="false">
+      <input id="vb" type="text" inputmode="text" placeholder="4, 5, 6" autocomplete="off" spellcheck="false">
     </div>
     <button type="button" id="dot">dot</button>
 
     <div class="field">
       <label for="vs">Vektor (softmax)</label>
-      <input id="vs" type="text" inputmode="decimal" placeholder="1, 2, 3" autocomplete="off" spellcheck="false">
+      <input id="vs" type="text" inputmode="text" placeholder="1, 2, 3" autocomplete="off" spellcheck="false">
     </div>
     <button type="button" id="softmax">softmax</button>
 
