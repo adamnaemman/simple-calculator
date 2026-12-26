@@ -114,6 +114,209 @@ const Calc = (() => {
     });
   }
 
+  // --- State machine kalkulator ---
+  const DIGITS = '0123456789';
+  const BINARY_OPS = {
+    '+': add,
+    '-': subtract,
+    '*': multiply,
+    '/': divide,
+    POW: power,
+  };
+  const UNARY_OPS = {
+    SQRT: squareRoot,
+    LOG: log10,
+    LN: ln,
+    EXP: exp,
+    SIN: sin,
+    COS: cos,
+    TAN: tan,
+    SIGMOID: sigmoid,
+  };
+
+  function createCalculator() {
+    let entry = null;       // entri digit semasa (string) atau null
+    let acc = null;         // operand kiri operasi binari tergantung
+    let op = null;          // operator binari tergantung
+    let lastOp = null;      // untuk '=' berulang
+    let lastOperand = null;
+    let error = false;      // state ralat
+    let errorLock = false;  // kekunci lain semasa ralat -> kekal Error hingga 'C'
+    let fresh = false;      // hasil baru dipapar; digit seterusnya mula entri baru
+    let display = '0';
+
+    const reset = () => {
+      entry = null;
+      acc = null;
+      op = null;
+      lastOp = null;
+      lastOperand = null;
+      error = false;
+      errorLock = false;
+      fresh = false;
+      display = '0';
+    };
+
+    const setError = () => {
+      entry = null;
+      acc = null;
+      op = null;
+      lastOp = null;
+      lastOperand = null;
+      error = true;
+      errorLock = false;
+      fresh = false;
+      display = ERROR;
+    };
+
+    // Nilai semasa: entri yang ditaip, atau nilai yang sedang dipapar.
+    const currentValue = () => (entry !== null ? Number(entry) : Number(display));
+
+    // Papar hasil dan kosongkan entri (digit seterusnya mula entri baru).
+    const show = (value) => {
+      display = formatNumber(value);
+      entry = null;
+      fresh = true;
+    };
+
+    const applyBinary = (o, a, b) => {
+      const fn = BINARY_OPS[o];
+      if (!fn) throw new Error(ERROR);
+      return fn(a, b);
+    };
+
+    const pressDigit = (d) => {
+      if (fresh || entry === null) {
+        entry = d;
+        fresh = false;
+      } else if (entry === '0') {
+        entry = d;
+      } else {
+        entry += d;
+      }
+      display = entry;
+    };
+
+    const pressDot = () => {
+      if (fresh || entry === null) {
+        entry = '0.';
+        fresh = false;
+      } else if (entry === '-') {
+        entry = '-0.';
+      } else if (!entry.includes('.')) {
+        entry += '.';
+      }
+      display = entry;
+    };
+
+    const pressBack = () => {
+      if (entry === null) return; // tiada entri untuk dipadam
+      let s = entry.slice(0, -1);
+      if (s === '' || s === '-') s = '0';
+      entry = s;
+      display = entry;
+    };
+
+    const pressNeg = () => {
+      if (entry === null) {
+        if (op !== null) {
+          // selepas operator: mula entri negatif
+          entry = '-';
+          fresh = false;
+          display = '-';
+          return;
+        }
+        // hasil/awal: tukar tanda nilai yang dipapar, kekal sebagai hasil
+        display = formatNumber(negate(currentValue()));
+        fresh = true;
+        return;
+      }
+      if (entry === '0') return; // elak '-0'
+      entry = entry.startsWith('-') ? entry.slice(1) : '-' + entry;
+      display = entry;
+    };
+
+    const pressUnary = (key) => {
+      show(UNARY_OPS[key](currentValue())); // acc/op dikekalkan
+    };
+
+    const pressBinary = (key) => {
+      if (acc !== null && op !== null) {
+        acc = applyBinary(op, acc, currentValue());
+        show(acc);
+      } else {
+        acc = currentValue();
+        display = formatNumber(acc);
+        entry = null;
+        fresh = true;
+      }
+      op = key;
+    };
+
+    const pressEquals = () => {
+      if (op !== null && acc !== null) {
+        const rhs = currentValue();
+        const result = applyBinary(op, acc, rhs);
+        lastOp = op;
+        lastOperand = rhs;
+        op = null;
+        acc = null;
+        show(result);
+        return;
+      }
+      if (lastOp !== null && lastOperand !== null) {
+        // '=' berulang: ulang operasi terakhir dengan operand terakhir
+        show(applyBinary(lastOp, currentValue(), lastOperand));
+      }
+    };
+
+    function handle(key) {
+      if (error) {
+        if (key === 'C') {
+          reset();
+          return;
+        }
+        if (DIGITS.includes(key) && !errorLock) {
+          // digit terus selepas ralat: entri baru
+          error = false;
+          errorLock = false;
+          entry = key;
+          fresh = false;
+          display = entry;
+          return;
+        }
+        errorLock = true;
+        display = ERROR;
+        return;
+      }
+
+      if (DIGITS.includes(key)) return pressDigit(key);
+      if (key === '.') return pressDot();
+      if (key === 'C') return reset();
+      if (key === 'BACK') return pressBack();
+      if (key === 'NEG') return pressNeg();
+      if (key === 'PCT') return show(percent(currentValue()));
+      if (key === '=') return pressEquals();
+      if (Object.prototype.hasOwnProperty.call(BINARY_OPS, key)) return pressBinary(key);
+      if (Object.prototype.hasOwnProperty.call(UNARY_OPS, key)) return pressUnary(key);
+      // kunci tidak dikenali: abaikan
+    }
+
+    function press(key) {
+      try {
+        handle(typeof key === 'string' ? key : String(key));
+      } catch (e) {
+        setError();
+      }
+      return display;
+    }
+
+    return {
+      press,
+      getDisplay: () => display,
+    };
+  }
+
   return {
     PI: Math.PI,
     E: Math.E,
@@ -136,6 +339,7 @@ const Calc = (() => {
     dot,
     softmax,
     parseVector,
+    createCalculator,
   };
 })();
 

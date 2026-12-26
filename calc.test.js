@@ -79,3 +79,63 @@ test('parseVector', () => {
   assert.throws(() => calc.parseVector(''), /Error/);
   assert.throws(() => calc.parseVector('1, x'), /Error/);
 });
+
+const pressAll = (keys) => {
+  const c = calc.createCalculator();
+  let d = '0';
+  for (const k of keys) d = c.press(k);
+  return d;
+};
+
+test('createCalculator: aliran asas dan rantai operator', () => {
+  assert.equal(pressAll(['2', '+', '3', '=']), '5');
+  assert.equal(pressAll(['2', '+', '3', '*', '4', '=']), '20');
+  assert.equal(pressAll(['0', '.', '1', '+', '0', '.', '2', '=']), '0.3');
+  assert.equal(pressAll(['2', 'POW', '1', '0', '=']), '1024');
+  assert.equal(calc.createCalculator().getDisplay(), '0');
+});
+
+test('createCalculator: = berulang mengulang operasi terakhir', () => {
+  assert.equal(pressAll(['2', '+', '3', '=', '=']), '8');
+});
+
+test('createCalculator: negatif, peratus, unari, backspace', () => {
+  assert.equal(pressAll(['5', 'NEG', '+', '3', '=']), '-2');
+  assert.equal(pressAll(['3', '*', 'NEG', '2', '=']), '-6');
+  assert.equal(pressAll(['5', '0', 'PCT']), '0.5');
+  assert.equal(pressAll(['9', 'SQRT']), '3');
+  assert.equal(pressAll(['1', '2', 'BACK']), '1');
+  assert.equal(pressAll(['1', '2', 'BACK', 'BACK']), '0');
+});
+
+test('createCalculator: ralat dan pemulihan', () => {
+  assert.equal(pressAll(['1', '/', '0', '=']), 'Error');
+  assert.equal(pressAll(['1', '/', '0', '=', '+', '5']), 'Error');
+  assert.equal(pressAll(['1', '/', '0', '=', 'C']), '0');
+  assert.equal(pressAll(['1', '/', '0', '=', '7']), '7');
+  assert.equal(pressAll(['9', 'NEG', 'SQRT']), 'Error');
+});
+
+test('createCalculator: peraturan tambahan (digit, titik, unari, C)', () => {
+  // '.' sekali sahaja per entri
+  assert.equal(pressAll(['1', '.', '5', '.', '2']), '1.52');
+  // digit selepas '=' mula entri baru
+  assert.equal(pressAll(['2', '+', '3', '=', '4']), '4');
+  // unari mengekalkan operand kiri operasi binari tergantung
+  assert.equal(pressAll(['4', '+', '1', '6', 'SQRT', '=']), '8');
+  // SIGMOID sebagai unari
+  assert.equal(pressAll(['0', 'SIGMOID']), '0.5');
+  // '=' tanpa apa-apa tidak mengubah paparan
+  assert.equal(pressAll(['=']), '0');
+  assert.equal(pressAll(['5', '=']), '5');
+  // 'C' reset termasuk lastOp
+  assert.equal(pressAll(['2', '+', '3', '=', 'C', '=']), '0');
+  // press() memulangkan paparan terbaru dan getDisplay() sepadan
+  const c = calc.createCalculator();
+  assert.equal(c.press('7'), '7');
+  assert.equal(c.press('+'), '7');
+  assert.equal(c.press('8'), '8');
+  assert.equal(c.getDisplay(), '8');
+  assert.equal(c.press('='), '15');
+  assert.equal(c.getDisplay(), '15');
+});
