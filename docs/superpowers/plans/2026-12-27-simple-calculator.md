@@ -312,7 +312,7 @@ Bahagian: Apa ini (2 baris) · Cara guna (buka `index.html` dalam browser) · Ca
 - [ ] **Step 3: Sahkan**
 
 Run: `node --test calc.test.js` → semua PASS.
-Buka `index.html` dalam browser: `2 + 3 =` papar `5`; `9 SQRT` papar `3`; `50 %` papar `0.5`; `1 / 0 =` papar `Error`; dot `1,2,3` × `4,5,6` → `32`; softmax `1, 2, 3` → `0.09003057317, 0.244728471055, 0.665240955775`; tiada error console.
+Buka `index.html` dalam browser: `2 + 3 =` papar `5`; `9 SQRT` papar `3`; `50 %` papar `0.5`; `1 / 0 =` papar `Error`; dot `1,2,3` × `4,5,6` → `32`; softmax `1, 2, 3` → `0.0900305731704, 0.244728471055, 0.665240955775`; tiada error console.
 
 - [ ] **Step 4: Commit**
 
