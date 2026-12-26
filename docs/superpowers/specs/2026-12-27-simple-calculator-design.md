@@ -48,7 +48,22 @@ Oleh itu kriteria utama bukan lengkap, tetapi **kecil dan cepat**.
 ## Keputusan yang telah dibuat
 
 - Satu halaman `index.html` + `calc.js` (logik tulen, tiada DOM) + `calc.test.js`.
-- Ralat (contoh: bahagi dengan sifar, input tidak sah) → paparan "Error".
+- `calc.js` ditulis sebagai classic script + guard CommonJS
+  (`if (typeof module !== 'undefined') module.exports = ...`) supaya boleh
+  dimuatkan dengan `<script src>` di `file://` dan boleh di-`require()` oleh
+  `node --test` tanpa build step dan tanpa `package.json`.
+- Pembundaran paparan: hasil dibundarkan untuk elak artifak floating point
+  (contoh `0.1 + 0.2` dipapar `0.3`, bukan `0.30000000000000004`) — ke atas
+  ~12 angka bererti, buang sifar di hujung.
+- Makna `%`: tukar paparan semasa jadi perpuluhan (`50` → `0.5`). Tiada `%`
+  dua-operand.
+- Ralat (bahagi dengan sifar, input tidak sah) → paparan "Error".
+- Kes ralat / kestabilan khusus yang mesti diuji:
+  - `log(0)` → Error, `ln(0)` → Error
+  - `sqrt(-1)` → Error
+  - `dot(a, b)` dengan panjang tak sama → Error
+  - `softmax([])` (kosong) → Error
+  - `softmax` tolak `max(x)` dahulu sebelum `exp` (kestabilan berangka)
 - Hasil `softmax`/`dot` dipaparkan sebagai senarai nombor; `sigmoid` sebagai nombor.
 
 ## Yang tinggal kepada pembina
