@@ -147,6 +147,7 @@ const Calc = (() => {
     let error = false;      // state ralat
     let errorLock = false;  // kekunci lain semasa ralat -> kekal Error hingga 'C'
     let fresh = false;      // hasil baru dipapar; digit seterusnya mula entri baru
+    let opPending = false;  // operator binari menunggu operand (belum ada operand baharu)
     let display = '0';
     let exact = null;       // nilai penuh di sebalik display (bukan teks 12 digit)
 
@@ -159,6 +160,7 @@ const Calc = (() => {
       error = false;
       errorLock = false;
       fresh = false;
+      opPending = false;
       display = '0';
       exact = null;
     };
@@ -172,6 +174,7 @@ const Calc = (() => {
       error = true;
       errorLock = false;
       fresh = false;
+      opPending = false;
       display = ERROR;
       exact = null;
     };
@@ -198,6 +201,7 @@ const Calc = (() => {
     };
 
     const pressDigit = (d) => {
+      opPending = false;
       if (fresh || entry === null) {
         entry = d;
         fresh = false;
@@ -210,6 +214,7 @@ const Calc = (() => {
     };
 
     const pressDot = () => {
+      opPending = false;
       if (fresh || entry === null) {
         entry = '0.';
         fresh = false;
@@ -235,6 +240,7 @@ const Calc = (() => {
           // selepas operator: mula entri negatif
           entry = '-';
           fresh = false;
+          opPending = false;
           display = '-';
           return;
         }
@@ -262,25 +268,30 @@ const Calc = (() => {
     const pressConstant = (value) => {
       entry = String(value);
       fresh = false;
+      opPending = false;
       display = formatNumber(value);
     };
 
     const pressUnary = (key) => {
       show(UNARY_OPS[key](currentValue())); // acc/op dikekalkan
+      opPending = false;
     };
 
     const pressBinary = (key) => {
-      if (acc !== null && op !== null) {
+      if (acc !== null && op !== null && !opPending) {
         acc = applyBinary(op, acc, currentValue());
         show(acc);
-      } else {
+      } else if (acc === null || op === null) {
         acc = currentValue();
         display = formatNumber(acc);
         entry = null;
         exact = acc;
         fresh = true;
       }
+      // else: operator pending dengan acc sedia ada dan tiada operand baharu ->
+      // ganti operator sahaja, jangan kira acc dengan dirinya sendiri (F3).
       op = key;
+      opPending = true;
     };
 
     const pressEquals = () => {
@@ -290,6 +301,7 @@ const Calc = (() => {
         lastOp = op;
         lastOperand = rhs;
         op = null;
+        opPending = false;
         acc = null;
         show(result);
         return;
@@ -345,6 +357,7 @@ const Calc = (() => {
     return {
       press,
       getDisplay: () => display,
+      getState: () => ({ display, acc, op, error }),
     };
   }
 

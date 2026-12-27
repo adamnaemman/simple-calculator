@@ -215,3 +215,55 @@ test('UI: kekunci SIGMOID wujud dan input vektor guna papan kekunci penuh', () =
     assert.match(tag[0], /inputmode="text"/);
   }
 });
+
+test('createCalculator: operator berturut-turut menggantikan operator pending tanpa mengira (F3)', () => {
+  assert.equal(pressAll(['5', '+', '+', '3', '=']), '8');
+  assert.equal(pressAll(['5', '+', '-', '3', '=']), '2');
+  assert.equal(pressAll(['5', '+', '*', '3', '=']), '15');
+  assert.equal(pressAll(['2', '+', '-', '*', '/', '4', '=']), '0.5');
+  // operator selepas operand baharu masih mengira seperti rantai biasa
+  assert.equal(pressAll(['5', '+', '3', '*', '4', '=']), '32');
+  // ganti operator selepas pemalar tidak mengira ganda
+  assert.equal(pressAll(['2', '+', 'PI', '-', '1', '=']), calc.formatNumber(2 + Math.PI - 1));
+});
+
+test('createCalculator: getState melaporkan operator pending untuk baris ekspresi (F2)', () => {
+  const c = calc.createCalculator();
+  assert.equal(c.getState().op, null);
+  assert.equal(c.getState().acc, null);
+  c.press('5');
+  c.press('+');
+  let s = c.getState();
+  assert.equal(s.display, '5');
+  assert.equal(s.acc, 5);
+  assert.equal(s.op, '+');
+  assert.equal(s.error, false);
+  c.press('+');
+  s = c.getState();
+  assert.equal(s.acc, 5);
+  assert.equal(s.op, '+');
+  assert.equal(s.display, '5');
+  c.press('3');
+  c.press('=');
+  s = c.getState();
+  assert.equal(s.op, null);
+  assert.equal(s.acc, null);
+  assert.equal(s.display, '8');
+  assert.equal(s.error, false);
+
+  const e = calc.createCalculator();
+  e.press('1'); e.press('/'); e.press('0'); e.press('=');
+  assert.equal(e.getState().error, true);
+  assert.equal(e.getState().op, null);
+});
+
+test('UI: baris ekspresi wujud dan = di bawah kanan (F1/F2)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /id="expr"/);
+  const dataKeys = [...html.matchAll(/data-key="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(dataKeys.slice(-16), ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', '0', '.', '+', '=']);
+  assert.match(html, /<button[^>]*data-key="0"[^>]*class="[^"]*\bk2\b[^"]*"/);
+  assert.match(html, /<button[^>]*data-key="="[^>]*class="[^"]*\bk12\b[^"]*"/);
+});
