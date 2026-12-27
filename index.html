@@ -6,14 +6,15 @@
 <title>Kalkulator</title>
 <style>
   :root {
-    --bg: #0f1218;
-    --panel: #171c26;
-    --btn: #1f2633;
-    --op: #232c3d;
-    --line: #2c3547;
-    --text: #e8ebf2;
-    --muted: #8b95a7;
-    --accent: #3b82f6;
+    --bg: #E0E5EC;
+    --text: #2B3240;
+    --muted: #4A5568;
+    --op-text: #9A3412;
+    --accent: #C2410C;
+    --on-accent: #FFFFFF;
+    --r: 16px;
+    --shadow-dark: rgba(163, 177, 198, 0.60);
+    --shadow-light: rgba(255, 255, 255, 0.90);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -30,95 +31,65 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
-  .rad {
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    text-align: right;
-    padding-right: 4px;
-    margin-bottom: -6px;
-  }
+  .rad { font-size: 0.72rem; letter-spacing: 0.14em; color: var(--muted); text-align: right; padding-right: 6px; }
   #display {
-    min-height: 68px;
-    padding: 12px 14px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    font-size: clamp(1.75rem, 9vw, 2.25rem);
-    font-variant-numeric: tabular-nums;
-    line-height: 44px;
-    text-align: right;
-    overflow-x: auto;
-    white-space: nowrap;
+    min-height: 76px; display: flex; align-items: center; justify-content: safe flex-end;
+    padding: 14px 18px; background: var(--bg); border: 0; border-radius: var(--r);
+    box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+    font-size: 2.1rem; font-variant-numeric: tabular-nums; line-height: 1.2;
+    text-align: right; overflow-x: auto; white-space: nowrap;
   }
-  .keys {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 6px;
-  }
+  .keys { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
   .keys button { grid-column: span 3; }
   .keys button.k4 { grid-column: span 4; }
   button {
-    min-height: 44px;
-    padding: 6px 2px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--btn);
-    color: var(--text);
-    font: inherit;
-    font-size: 1.05rem;
-    line-height: 1.2;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
+    min-height: 54px; padding: 6px 4px; border: 0; border-radius: var(--r);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 1.1rem; line-height: 1.2;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+    transition: box-shadow 150ms ease, transform 150ms ease, color 150ms ease;
   }
-  button.op { background: var(--op); }
-  button.eq { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  button:hover { filter: brightness(1.2); }
-  button:active { background: var(--accent); border-color: var(--accent); color: #fff; filter: none; }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.op { background: var(--bg); color: var(--op-text); font-weight: 600; }
+  button.fn { font-size: 0.9rem; color: var(--muted); }
+  button.eq {
+    background: var(--accent); color: var(--on-accent); font-weight: 700;
+    box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light),
+                inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  button:hover { box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light); }
+  button.eq:hover { box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light), inset 0 1px 0 rgba(255,255,255,0.25); }
+  button:active {
+    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    transform: scale(0.99);
+  }
+  button.eq:active {
+    box-shadow: inset 4px 4px 8px rgba(0,0,0,0.25), inset -2px -2px 6px rgba(255,255,255,0.15);
+  }
+  button:focus-visible { outline: 2px solid #2563EB; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   .nn {
-    margin-top: 4px;
-    padding: 14px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    display: grid;
-    gap: 10px;
+    margin-top: 4px; padding: 16px; background: var(--bg); border: 0; border-radius: var(--r);
+    display: grid; gap: 12px;
+    box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
   }
-  .nn h2 {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-  .nn .field { display: grid; gap: 4px; }
-  .nn label, .nn .label { font-size: 0.8rem; color: var(--muted); }
+  .nn h2 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+  .nn .field { display: grid; gap: 6px; }
+  .nn label, .nn .label { font-size: 0.82rem; color: var(--muted); }
   .nn input[type="text"] {
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 10px;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font: inherit;
-    font-variant-numeric: tabular-nums;
+    width: 100%; min-height: 46px; padding: 8px 12px; background: var(--bg); color: var(--text);
+    border: 0; border-radius: 12px; font: inherit; font-variant-numeric: tabular-nums;
+    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
   }
-  .nn input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .nn input[type="text"]::placeholder { color: var(--muted); opacity: 1; }
+  .nn input[type="text"]:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
   .nn button { width: 100%; font-size: 0.95rem; }
   .nn-result {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    padding: 8px 10px;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-variant-numeric: tabular-nums;
-    overflow-x: auto;
-    white-space: nowrap;
+    min-height: 46px; display: flex; align-items: center; padding: 8px 12px; background: var(--bg);
+    border: 0; border-radius: 12px; font-variant-numeric: tabular-nums;
+    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    overflow-x: auto; white-space: nowrap;
   }
 </style>
 </head>
@@ -128,24 +99,24 @@
   <div id="display" aria-live="polite">0</div>
 
   <div class="keys" role="group" aria-label="Kekunci kalkulator">
-    <button type="button" data-key="C">C</button>
-    <button type="button" data-key="BACK" aria-label="Padam">⌫</button>
-    <button type="button" data-key="NEG" aria-label="Tukar tanda">±</button>
-    <button type="button" data-key="PCT" aria-label="Peratus">%</button>
+    <button type="button" data-key="C" class="fn">C</button>
+    <button type="button" data-key="BACK" class="fn" aria-label="Padam">⌫</button>
+    <button type="button" data-key="NEG" class="fn" aria-label="Tukar tanda">±</button>
+    <button type="button" data-key="PCT" class="fn" aria-label="Peratus">%</button>
 
-    <button type="button" data-key="PI">π</button>
-    <button type="button" data-key="E">e</button>
-    <button type="button" data-key="SQRT">√</button>
-    <button type="button" data-key="LOG">log</button>
+    <button type="button" data-key="PI" class="fn">π</button>
+    <button type="button" data-key="E" class="fn">e</button>
+    <button type="button" data-key="SQRT" class="fn">√</button>
+    <button type="button" data-key="LOG" class="fn">log</button>
 
-    <button type="button" data-key="LN">ln</button>
-    <button type="button" data-key="EXP">exp</button>
-    <button type="button" data-key="POW">xʸ</button>
-    <button type="button" data-key="SIGMOID" aria-label="sigmoid">σ</button>
+    <button type="button" data-key="LN" class="fn">ln</button>
+    <button type="button" data-key="EXP" class="fn">exp</button>
+    <button type="button" data-key="POW" class="fn">xʸ</button>
+    <button type="button" data-key="SIGMOID" class="fn" aria-label="sigmoid">σ</button>
 
-    <button type="button" data-key="SIN" class="k4">sin</button>
-    <button type="button" data-key="COS" class="k4">cos</button>
-    <button type="button" data-key="TAN" class="k4">tan</button>
+    <button type="button" data-key="SIN" class="fn k4">sin</button>
+    <button type="button" data-key="COS" class="fn k4">cos</button>
+    <button type="button" data-key="TAN" class="fn k4">tan</button>
 
     <button type="button" data-key="7">7</button>
     <button type="button" data-key="8">8</button>
