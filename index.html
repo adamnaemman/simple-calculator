@@ -34,6 +34,7 @@
     gap: 14px;
   }
   .rad { font-size: 0.72rem; letter-spacing: 0.14em; color: var(--muted); text-align: right; padding-right: 6px; }
+  .expr { min-height: 1.1em; font-size: 0.95rem; color: var(--muted); text-align: right; padding-right: 6px; font-variant-numeric: tabular-nums; }
   #display {
     min-height: 76px; display: flex; align-items: center; justify-content: safe flex-end;
     padding: 14px 18px; background: var(--bg); border: 0; border-radius: var(--r);
@@ -44,6 +45,8 @@
   .keys { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
   .keys button { grid-column: span 3; }
   .keys button.k4 { grid-column: span 4; }
+  .keys button.k2 { grid-column: span 6; }
+  .keys button.k12 { grid-column: span 12; }
   button {
     min-height: 54px; padding: 6px 4px; border: 0; border-radius: var(--r);
     background: var(--bg); color: var(--text); font: inherit; font-size: 1.1rem; line-height: 1.2;
@@ -68,6 +71,10 @@
     box-shadow: inset 4px 4px 8px rgba(0,0,0,0.25), inset -2px -2px 6px rgba(255,255,255,0.15);
   }
   button:focus-visible { outline: 2px solid #2563EB; outline-offset: 3px; }
+  button.is-active {
+    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    color: var(--op-text); font-weight: 700;
+  }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   .nn {
     margin-top: 4px; padding: 16px; background: var(--bg); border: 0; border-radius: var(--r);
@@ -96,6 +103,7 @@
 <body>
 <main>
   <div class="rad" title="Sudut dalam radian">RAD</div>
+  <div id="expr" class="expr" aria-hidden="true"></div>
   <div id="display" aria-live="polite">0</div>
 
   <div class="keys" role="group" aria-label="Kekunci kalkulator">
@@ -133,10 +141,10 @@
     <button type="button" data-key="3">3</button>
     <button type="button" data-key="-" class="op" aria-label="Tolak">−</button>
 
-    <button type="button" data-key="0">0</button>
+    <button type="button" data-key="0" class="k2">0</button>
     <button type="button" data-key=".">.</button>
-    <button type="button" data-key="=" class="eq">=</button>
     <button type="button" data-key="+" class="op" aria-label="Tambah">+</button>
+    <button type="button" data-key="=" class="eq k12">=</button>
   </div>
 
   <section class="nn" aria-labelledby="nn-title">
@@ -170,12 +178,30 @@
   (() => {
     const calc = Calc.createCalculator();
     const display = document.getElementById('display');
+    const expr = document.getElementById('expr');
+    const OP_SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷', POW: '^' };
+    const keyButtons = Array.from(document.querySelectorAll('button[data-key]'));
+    const opButtons = keyButtons.filter((b) => Object.prototype.hasOwnProperty.call(OP_SYMBOL, b.dataset.key));
 
-    document.querySelectorAll('button[data-key]').forEach((btn) => {
+    function render() {
+      const s = calc.getState();
+      display.textContent = s.display;
+      const pending = !s.error && s.op !== null && s.acc !== null;
+      expr.textContent = pending ? Calc.formatNumber(s.acc) + ' ' + OP_SYMBOL[s.op] : '';
+      opButtons.forEach((b) => {
+        const active = pending && b.dataset.key === s.op;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    keyButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        display.textContent = calc.press(btn.dataset.key);
+        calc.press(btn.dataset.key);
+        render();
       });
     });
+    render();
 
     const va = document.getElementById('va');
     const vb = document.getElementById('vb');
