@@ -62,7 +62,7 @@ tanpa menyentuh tingkah laku, markup hooks, atau fail ujian.
 | Radius | 16px (display, butang, panel), 12px (input, hasil) | — |
 | Jarak | gap kekunci 12px, gap utama 14px, padding panel NN 16px | — |
 | Saiz font | display `2.1rem` tabular-nums, butang `1.1rem`, `fn` `0.9rem`, label NN `0.82rem` | — |
-| Tingkah laku lain | `min-height` butang 54px, display 76px, `:active` bg = `--bg` (bukan biru), `aria-live` dan `role=group` kekal | — |
+| Tingkah laku lain | `min-height` butang 54px, display 76px, `:active` bg = `--bg` (bukan biru), `aria-live` dan `role=group` kekal; `#display` guna `justify-content: safe flex-end` (kanan bila muat, jatuh ke kiri bila melimpah supaya digit awal boleh dicapai) | — |
 
 ## Yang tinggal kepada pembina
 

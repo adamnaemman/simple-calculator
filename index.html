@@ -35,7 +35,7 @@
   }
   .rad { font-size: 0.72rem; letter-spacing: 0.14em; color: var(--muted); text-align: right; padding-right: 6px; }
   #display {
-    min-height: 76px; display: flex; align-items: center; justify-content: flex-end;
+    min-height: 76px; display: flex; align-items: center; justify-content: safe flex-end;
     padding: 14px 18px; background: var(--bg); border: 0; border-radius: var(--r);
     box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
     font-size: 2.1rem; font-variant-numeric: tabular-nums; line-height: 1.2;
@@ -59,6 +59,7 @@
                 inset 0 1px 0 rgba(255,255,255,0.25);
   }
   button:hover { box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light); }
+  button.eq:hover { box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light), inset 0 1px 0 rgba(255,255,255,0.25); }
   button:active {
     box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
     transform: scale(0.99);
@@ -81,6 +82,7 @@
     border: 0; border-radius: 12px; font: inherit; font-variant-numeric: tabular-nums;
     box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
   }
+  .nn input[type="text"]::placeholder { color: var(--muted); opacity: 1; }
   .nn input[type="text"]:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
   .nn button { width: 100%; font-size: 0.95rem; }
   .nn-result {
