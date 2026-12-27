@@ -58,3 +58,4 @@ tekan `C` atau taip digit untuk mula semula.
 ## Reka bentuk
 
 Spesifikasi: [`docs/superpowers/specs/2026-12-27-simple-calculator-design.md`](docs/superpowers/specs/2026-12-27-simple-calculator-design.md)
+Reka bentuk neumorphism cerah: [docs/superpowers/specs/2026-12-27-neumorphism-cerah-design.md](docs/superpowers/specs/2026-12-27-neumorphism-cerah-design.md)
